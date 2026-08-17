@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎵 Music Player</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            color: #fff;
+            background: #0a0a0a;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+        header {
+            text-align: center;
+            padding: 30px 0;
+            border-bottom: 2px solid #cc0000;
+        }
+        header h1 {
+            font-size: 48px;
+            color: #cc0000;
+            text-shadow: 0 0 20px rgba(204, 0, 0, 0.3);
+            margin-bottom: 10px;
+        }
+        header h1 span {
+            color: #fff;
+        }
+        header p {
+            color: #888;
+            font-size: 18px;
+        }
+        .pesquisa {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin: 30px 0;
+        }
+        #consulta {
+            flex: 1;
+            max-width: 600px;
+            padding: 15px 20px;
+            border: 2px solid #333;
+            border-radius: 30px;
+            font-size: 16px;
+            background: #1a1a1a;
+            color: #fff;
+            outline: none;
+            transition: all 0.3s;
+        }
+        #consulta:focus {
+            border-color: #cc0000;
+            box-shadow: 0 0 20px rgba(204, 0, 0, 0.2);
+        }
+        #consulta::placeholder {
+            color: #666;
+        }
+        #btnBuscar {
+            padding: 15px 35px;
+            border: none;
+            border-radius: 30px;
+            background: linear-gradient(135deg, #cc0000, #990000);
+            color: #fff;
+            font-weight: bold;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        #btnBuscar:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 30px rgba(204, 0, 0, 0.4);
+        }
+        #btnBuscar:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+        .dica {
+            text-align: center;
+            color: #666;
+            font-size: 14px;
+            margin: -10px 0 20px;
+        }
+        .dica span {
+            color: #cc0000;
+        }
+        #loading {
+            display: none;
+            text-align: center;
+            padding: 30px;
+            color: #cc0000;
+            font-size: 18px;
+        }
+        #loading.active {
+            display: block;
+            animation: pulse 1.5s infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        #erro {
+            display: none;
+            text-align: center;
+            padding: 15px 20px;
+            margin: 10px auto;
+            max-width: 600px;
+            border-radius: 10px;
+            background: rgba(204, 0, 0, 0.15);
+            border: 1px solid rgba(204, 0, 0, 0.3);
+            color: #ff4444;
+        }
+        #erro.show {
+            display: block;
+        }
+        #resultado {
+            display: none;
+            margin: 30px 0;
+        }
+        #resultado.show {
+            display: block;
+        }
+        .info-musica {
+            text-align: center;
+            margin-bottom: 25px;
+            padding: 20px;
+            background: #111;
+            border-radius: 15px;
+            border: 1px solid #222;
+        }
+        #musica {
+            font-size: 32px;
+            margin-bottom: 5px;
+            color: #fff;
+        }
+        #artista {
+            color: #888;
+            font-size: 18px;
+        }
+        .video-container {
+            position: relative;
+            padding-bottom: 56.25%;
+            height: 0;
+            overflow: hidden;
+            border-radius: 15px;
+            border: 2px solid #cc0000;
+            box-shadow: 0 10px 40px rgba(204, 0, 0, 0.2);
+            margin-bottom: 25px;
+        }
+        .video-container iframe {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+        .letras-box {
+            background: #111;
+            padding: 25px;
+            border-radius: 15px;
+            border: 1px solid #222;
+        }
+        .letras-box h2 {
+            color: #cc0000;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+        #letras {
+            white-space: pre-line;
+            line-height: 1.8;
+            color: #ccc;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        #letras::-webkit-scrollbar {
+            width: 8px;
+        }
+        #letras::-webkit-scrollbar-track {
+            background: #1a1a1a;
+            border-radius: 10px;
+        }
+        #letras::-webkit-scrollbar-thumb {
+            background: #cc0000;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0a0a0a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cc0000;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #990000;
+        }
+        @media (max-width: 700px) {
+            header h1 {
+                font-size: 32px;
+            }
+            .pesquisa {
+                flex-direction: column;
+                align-items: center;
+            }
+            #consulta {
+                max-width: 100%;
+                width: 100%;
+            }
+            #btnBuscar {
+                width: 100%;
+            }
+            #musica {
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🎵 <span>Music</span> Player</h1>
+            <p>Pesquise sua música favorita e veja o vídeo + letra</p>
+        </header>
+
+        <div class="pesquisa">
+            <input type="text" id="consulta" placeholder="Digite o nome da música..." autocomplete="off">
+            <button id="btnBuscar">🔎 Buscar</button>
+        </div>
+
+        <div class="dica">
+            💡 Digite o nome da música e clique em buscar
+        </div>
+
+        <div id="loading">⏳ Carregando música...</div>
+        <div id="erro"></div>
+
+        <div id="resultado">
+            <div class="info-musica">
+                <h2 id="musica">Música</h2>
+                <p id="artista">Artista</p>
+            </div>
+
+            <div class="video-container">
+                <iframe id="videoPlayer" src="" allowfullscreen></iframe>
+            </div>
+
+            <div class="letras-box">
+                <h2>📝 Letra Original</h2>
+                <div id="letras">A letra aparecerá aqui.</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const consulta = document.getElementById('consulta');
+        const btnBuscar = document.getElementById('btnBuscar');
+        const loading = document.getElementById('loading');
+        const resultado = document.getElementById('resultado');
+        const erro = document.getElementById('erro');
+        const musica = document.getElementById('musica');
+        const artista = document.getElementById('artista');
+        const letras = document.getElementById('letras');
+        const videoPlayer = document.getElementById('videoPlayer');
+
+        function mostrarErro(msg) {
+            erro.textContent = msg;
+            erro.className = 'show';
+        }
+
+        function limparErro() {
+            erro.textContent = '';
+            erro.className = '';
+        }
+
+        async function buscarMusica(valor) {
+            if (!valor) {
+                mostrarErro('🎵 Digite o nome da música!');
+                return;
+            }
+
+            limparErro();
+            loading.className = 'active';
+            resultado.className = '';
+            btnBuscar.disabled = true;
+            btnBuscar.textContent = '⏳ Buscando...';
+
+            try {
+                const response = await fetch('/buscar/', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ consulta: valor })
+                });
+
+                const dados = await response.json();
+
+                if (!dados.sucesso) {
+                    mostrarErro(dados.erro || 'Música não encontrada!');
+                    return;
+                }
+
+                musica.textContent = dados.musica;
+                artista.textContent = dados.artista;
+
+                if (dados.video_id) {
+                    videoPlayer.src = `https://www.youtube.com/embed/${dados.video_id}?autoplay=1&rel=0`;
+                } else {
+                    videoPlayer.src = '';
+                    mostrarErro('⚠️ Vídeo não disponível para esta música.');
+                }
+
+                letras.textContent = dados.letras || 'Letra não disponível.';
+
+                resultado.className = 'show';
+                resultado.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+            } catch (err) {
+                console.error('Erro:', err);
+                mostrarErro('❌ Erro ao buscar música. Tente novamente.');
+            } finally {
+                loading.className = '';
+                btnBuscar.disabled = false;
+                btnBuscar.textContent = '🔎 Buscar';
+            }
+        }
+
+        btnBuscar.addEventListener('click', () => {
+            buscarMusica(consulta.value.trim());
+        });
+
+        consulta.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                buscarMusica(consulta.value.trim());
+            }
+        });
+
+        console.log('🎵 Music Player pronto! Digite uma música para buscar.');
+    </script>
+</body>
+</html>
